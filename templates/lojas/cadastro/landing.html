@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar minha loja - CardápioPro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    {% load static %}
+    <link href="{% static 'css/cadastro.css' %}" rel="stylesheet">
+    <link href="{% static 'css/planos.css' %}" rel="stylesheet">
+</head>
+<body class="cadastro-body">
+    <nav class="cadastro-nav">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="{% url 'login' %}" class="brand"><i class="bi bi-shop"></i> CardápioPro</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm">Já tenho conta</a>
+        </div>
+    </nav>
+
+    <section class="hero-cadastro">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <span class="badge-hero">{{ trial_dias }} dias grátis</span>
+                    <h1>Crie seu cardápio digital em minutos</h1>
+                    <p class="lead">Receba pedidos online pelo WhatsApp, sem depender de marketplaces. Igual ao Anota AI, simples e rápido.</p>
+                    <ul class="hero-features">
+                        <li><i class="bi bi-check-circle-fill"></i> Cardápio online com link próprio</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Pedidos em tempo real no painel</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Mensagens automáticas no WhatsApp</li>
+                        <li><i class="bi bi-check-circle-fill"></i> QR Code para imprimir</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Funciona perfeitamente no celular</li>
+                    </ul>
+                    <a href="{% url 'criar_loja_etapa' etapa=1 %}" class="btn btn-hero btn-lg">
+                        Criar minha loja grátis <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-mockup">
+                        <div class="mockup-phone">
+                            <div class="mockup-header"></div>
+                            <div class="mockup-item"></div>
+                            <div class="mockup-item"></div>
+                            <div class="mockup-item short"></div>
+                            <div class="mockup-cart">🛒 Ver carrinho · R$ 45,90</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="secao-planos">
+        <div class="container">
+            <h2 class="text-center">Planos simples e transparentes</h2>
+            <p class="subtitulo text-center">Comece grátis por {{ trial_dias }} dias. Sem cartão de crédito.</p>
+            <div class="planos-grid">
+                <div class="plano-landing-card">
+                    <h3>Grátis</h3>
+                    <div class="plano-landing-preco">
+                        <span class="por">R$ 0</span>
+                        <small class="text-muted">/{{ trial_dias }} dias de teste</small>
+                    </div>
+                    <ul class="plano-landing-features">
+                        <li><i class="bi bi-check-circle-fill"></i> Cardápio online completo</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Pedidos em tempo real</li>
+                        <li><i class="bi bi-check-circle-fill"></i> WhatsApp integrado</li>
+                        <li><i class="bi bi-check-circle-fill"></i> QR Code</li>
+                    </ul>
+                    <a href="{% url 'criar_loja_etapa' etapa=1 %}" class="btn btn-outline-primary w-100">Começar grátis</a>
+                </div>
+                <div class="plano-landing-card pro">
+                    <span class="tag-popular">Mais popular</span>
+                    <h3>Pro <i class="bi bi-lightning-charge-fill text-warning"></i></h3>
+                    <div class="plano-landing-preco">
+                        <span class="de">R$ {{ preco_pro_original|floatformat:2 }}</span>
+                        <span class="por">R$ {{ preco_pro|floatformat:2 }}</span>
+                        <small class="text-muted">/mês</small>
+                    </div>
+                    <ul class="plano-landing-features">
+                        <li><i class="bi bi-check-circle-fill"></i> Tudo do plano grátis</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Cardápio sempre online</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Pedidos ilimitados</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Suporte prioritário</li>
+                    </ul>
+                    <a href="{% url 'criar_loja_etapa' etapa=1 %}" class="btn btn-primary w-100">Testar grátis primeiro</a>
+                    <p class="small text-muted mt-2 mb-0">Upgrade via WhatsApp: {{ whatsapp_suporte }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tipos-negocio">
+        <div class="container text-center">
+            <h2>Para todo tipo de negócio</h2>
+            <div class="row g-3 mt-2">
+                <div class="col-4 col-md-2"><div class="tipo-card">🍔<br>Hamburgueria</div></div>
+                <div class="col-4 col-md-2"><div class="tipo-card">🍕<br>Pizzaria</div></div>
+                <div class="col-4 col-md-2"><div class="tipo-card">🍇<br>Açaiteria</div></div>
+                <div class="col-4 col-md-2"><div class="tipo-card">🍱<br>Restaurante</div></div>
+                <div class="col-4 col-md-2"><div class="tipo-card">🥪<br>Lanchonete</div></div>
+                <div class="col-4 col-md-2"><div class="tipo-card">🍺<br>Bar</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-final text-center">
+        <div class="container">
+            <h2>Pronto para vender mais?</h2>
+            <p>Cadastro em 5 passos simples. {{ trial_dias }} dias grátis, sem cartão de crédito.</p>
+            <a href="{% url 'criar_loja_etapa' etapa=1 %}" class="btn btn-hero btn-lg">Começar agora</a>
+        </div>
+    </section>
+</body>
+</html>

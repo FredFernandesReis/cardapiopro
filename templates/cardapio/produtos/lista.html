@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Produtos{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1>Produtos</h1>
+    <a href="{% url 'produto_criar' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo produto</a>
+</div>
+<div class="row g-3">
+    {% for prod in produtos %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            {% if prod.imagem %}<img src="{{ prod.imagem.url }}" class="card-img-top" style="height:160px;object-fit:cover">{% endif %}
+            <div class="card-body">
+                <h6>{{ prod.nome }}</h6>
+                <p class="text-muted small">{{ prod.categoria.nome }}</p>
+                <p class="fw-bold text-primary">R$ {{ prod.preco_final|floatformat:2 }}</p>
+                <div class="d-flex gap-1 flex-wrap">
+                    {% if prod.destaque %}<span class="badge bg-warning">Destaque</span>{% endif %}
+                    {% if prod.disponivel %}<span class="badge bg-success">Disponível</span>{% else %}<span class="badge bg-danger">Indisponível</span>{% endif %}
+                </div>
+            </div>
+            <div class="card-footer d-flex gap-1">
+                <a href="{% url 'produto_editar' prod.pk %}" class="btn btn-sm btn-outline-primary flex-fill">Editar</a>
+                <a href="{% url 'adicionais_list' prod.id %}" class="btn btn-sm btn-outline-secondary flex-fill">Adicionais</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted py-5">Nenhum produto cadastrado</div>
+    {% endfor %}
+</div>
+{% endblock %}

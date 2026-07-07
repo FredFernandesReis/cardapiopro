@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="{{ loja.cor_primaria }}">
+    <title>Finalizar — {{ loja.nome }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    {% load static %}
+    <link href="{% static 'css/cardapio.css' %}" rel="stylesheet">
+    <style>:root { --cor-primaria: {{ loja.cor_primaria }}; }</style>
+</head>
+<body class="cardapio-page mobile-page has-bottom-bar checkout-page">
+
+    {% url 'carrinho_ver' loja.slug as carrinho_url %}
+    {% with back_url=carrinho_url title="Finalizar pedido" %}
+    {% include 'pedidos/_mobile_header.html' %}
+    {% endwith %}
+
+    <main class="mobile-main">
+        <form method="post" id="checkout-form" class="mobile-content">
+            {% csrf_token %}
+
+            <section class="mobile-section">
+                <h2 class="mobile-section-title"><i class="bi bi-person"></i> Seus dados</h2>
+                <div class="form-group-mobile">
+                    <label>Nome completo</label>
+                    <input type="text" name="nome" class="mobile-input" required placeholder="Seu nome" autocomplete="name">
+                </div>
+                <div class="form-group-mobile">
+                    <label>WhatsApp / Telefone</label>
+                    <input type="tel" name="telefone" class="mobile-input input-tel" required
+                           placeholder="(11) 99999-9999" autocomplete="tel" inputmode="tel">
+                </div>
+            </section>
+
+            <section class="mobile-section">
+                <h2 class="mobile-section-title"><i class="bi bi-geo-alt"></i> Endereço de entrega</h2>
+                <div class="form-group-mobile">
+                    <label>Rua / Bairro</label>
+                    <input type="text" name="endereco" class="mobile-input" required placeholder="Rua, bairro" autocomplete="street-address">
+                </div>
+                <div class="form-row-mobile">
+                    <div class="form-group-mobile flex-1">
+                        <label>Número</label>
+                        <input type="text" name="numero" class="mobile-input" required placeholder="123" inputmode="numeric">
+                    </div>
+                    <div class="form-group-mobile flex-2">
+                        <label>Complemento</label>
+                        <input type="text" name="complemento" class="mobile-input" placeholder="Apto, bloco...">
+                    </div>
+                </div>
+            </section>
+
+            <section class="mobile-section">
+                <h2 class="mobile-section-title"><i class="bi bi-credit-card"></i> Pagamento</h2>
+                <div class="pagamento-grid">
+                    <label class="pagamento-card">
+                        <input type="radio" name="forma_pagamento" value="pix" required>
+                        <div class="pagamento-card-inner">
+                            <i class="bi bi-qr-code"></i>
+                            <span>PIX</span>
+                        </div>
+                    </label>
+                    <label class="pagamento-card">
+                        <input type="radio" name="forma_pagamento" value="cartao">
+                        <div class="pagamento-card-inner">
+                            <i class="bi bi-credit-card"></i>
+                            <span>Cartão</span>
+                        </div>
+                    </label>
+                    <label class="pagamento-card">
+                        <input type="radio" name="forma_pagamento" value="dinheiro">
+                        <div class="pagamento-card-inner">
+                            <i class="bi bi-cash"></i>
+                            <span>Dinheiro</span>
+                        </div>
+                    </label>
+                </div>
+                <div class="form-group-mobile mt-3" id="troco-field" style="display:none">
+                    <label>Troco para quanto?</label>
+                    <input type="number" name="troco_para" class="mobile-input" step="0.01" min="0" placeholder="R$ 0,00" inputmode="decimal">
+                </div>
+            </section>
+
+            <section class="mobile-section">
+                <h2 class="mobile-section-title"><i class="bi bi-chat-left-text"></i> Observações</h2>
+                <textarea name="observacoes" class="mobile-input" rows="2" placeholder="Alguma observação sobre o pedido?"></textarea>
+            </section>
+        </form>
+    </main>
+
+    <div class="mobile-bottom-bar mobile-bottom-bar-summary">
+        <div class="summary-lines compact">
+            <div class="summary-line total"><span>Total do pedido</span><span>R$ {{ total|floatformat:2 }}</span></div>
+        </div>
+        <button type="submit" form="checkout-form" class="mobile-cta-btn full" id="btn-confirmar">
+            <i class="bi bi-check-circle"></i>
+            <span>Confirmar pedido</span>
+            <strong>R$ {{ total|floatformat:2 }}</strong>
+        </button>
+    </div>
+
+    <script src="{% static 'js/cardapio.js' %}"></script>
+    <script>
+    document.querySelectorAll('[name=forma_pagamento]').forEach(r => {
+        r.addEventListener('change', () => {
+            document.getElementById('troco-field').style.display =
+                r.value === 'dinheiro' && r.checked ? 'block' : 'none';
+        });
+    });
+    document.getElementById('checkout-form').addEventListener('submit', function() {
+        const btn = document.getElementById('btn-confirmar');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Enviando pedido...';
+    });
+    </script>
+</body>
+</html>

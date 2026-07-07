@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar loja - Etapa {{ etapa }} - CardápioPro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    {% load static %}
+    <link href="{% static 'css/cadastro.css' %}" rel="stylesheet">
+</head>
+<body class="cadastro-body">
+    <nav class="cadastro-nav">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="{% url 'criar_loja' %}" class="brand"><i class="bi bi-shop"></i> CardápioPro</a>
+            <span class="text-white-50 small">Etapa {{ etapa }} de {{ total_etapas }}</span>
+        </div>
+    </nav>
+
+    <div class="container cadastro-wizard py-4">
+        <!-- Progress -->
+        <div class="wizard-progress mb-4">
+            {% for e in etapas %}
+            <div class="wizard-step {% if e.num < etapa %}done{% elif e.num == etapa %}active{% endif %}">
+                <div class="step-circle">
+                    {% if e.num < etapa %}<i class="bi bi-check"></i>{% else %}<i class="bi {{ e.icone }}"></i>{% endif %}
+                </div>
+                <span class="step-label d-none d-md-block">{{ e.titulo }}</span>
+            </div>
+            {% if not forloop.last %}<div class="step-line {% if e.num < etapa %}done{% endif %}"></div>{% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="cadastro-card">
+            <div class="cadastro-card-header">
+                <h2>
+                    {% if etapa == 1 %}Crie sua conta
+                    {% elif etapa == 2 %}Sobre seu negócio
+                    {% elif etapa == 3 %}Endereço e contato
+                    {% elif etapa == 4 %}Entrega e funcionamento
+                    {% elif etapa == 5 %}Aparência do cardápio
+                    {% endif %}
+                </h2>
+                <p class="text-muted mb-0">
+                    {% if etapa == 1 %}Dados do responsável pela loja
+                    {% elif etapa == 2 %}Como seus clientes vão encontrar você
+                    {% elif etapa == 3 %}Onde fica sua loja e como entrar em contato
+                    {% elif etapa == 4 %}Configure taxas, horários e formas de atendimento
+                    {% elif etapa == 5 %}Personalize cores e imagens (opcional)
+                    {% endif %}
+                </p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="cadastro-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                {% for field in form %}
+                <div class="mb-3 {% if field.field.widget.input_type == 'checkbox' %}form-check{% endif %}">
+                    {% if field.field.widget.input_type == 'checkbox' %}
+                    {{ field }}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% else %}
+                    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% endif %}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                    {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}
+
+                    {% if field.name == 'slug' %}
+                    <div class="slug-preview mt-2">
+                        <i class="bi bi-link-45deg"></i>
+                        <span>cardapiopro.com/<strong id="slug-preview-text">{{ field.value|default:'sua-loja' }}</strong>/</span>
+                        <span id="slug-status" class="ms-2"></span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                    {% if etapa > 1 %}
+                    <a href="{% url 'criar_loja_etapa' etapa=etapa_anterior %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-arrow-left"></i> Voltar
+                    </a>
+                    {% else %}
+                    <div></div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-hero btn-lg">
+                        {% if etapa == 5 %}
+                        <i class="bi bi-rocket-takeoff"></i> Criar minha loja
+                        {% else %}
+                        Continuar <i class="bi bi-arrow-right"></i>
+                        {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    // Auto-gerar slug a partir do nome da loja (etapa 2)
+    const nomeLoja = document.getElementById('id_nome_loja');
+    const slugInput = document.getElementById('id_slug');
+    const slugPreview = document.getElementById('slug-preview-text');
+    const slugStatus = document.getElementById('slug-status');
+
+    function slugify(text) {
+        return text.toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
+    if (nomeLoja && slugInput) {
+        nomeLoja.addEventListener('input', () => {
+            if (!slugInput.dataset.edited) {
+                const s = slugify(nomeLoja.value);
+                slugInput.value = s;
+                if (slugPreview) slugPreview.textContent = s || 'sua-loja';
+                verificarSlug(s);
+            }
+        });
+        slugInput.addEventListener('input', () => {
+            slugInput.dataset.edited = 'true';
+            const s = slugify(slugInput.value);
+            if (slugPreview) slugPreview.textContent = s || 'sua-loja';
+            verificarSlug(s);
+        });
+    }
+
+    function verificarSlug(slug) {
+        if (!slugStatus || !slug) return;
+        fetch(`/api/verificar-slug/?slug=${encodeURIComponent(slug)}`)
+            .then(r => r.json())
+            .then(d => {
+                if (d.disponivel) {
+                    slugStatus.innerHTML = '<span class="text-success"><i class="bi bi-check-circle"></i> Disponível</span>';
+                } else {
+                    slugStatus.innerHTML = `<span class="text-danger"><i class="bi bi-x-circle"></i> Em uso. Tente: ${d.sugestao}</span>`;
+                }
+            });
+    }
+
+    // Busca CEP via ViaCEP (etapa 3)
+    const cepInput = document.getElementById('id_cep');
+    if (cepInput) {
+        cepInput.addEventListener('blur', () => {
+            const cep = cepInput.value.replace(/\D/g, '');
+            if (cep.length !== 8) return;
+            fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                .then(r => r.json())
+                .then(d => {
+                    if (d.erro) return;
+                    const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+                    set('id_endereco', d.logradouro);
+                    set('id_bairro', d.bairro);
+                    set('id_cidade', d.localidade);
+                    set('id_estado', d.uf);
+                });
+        });
+    }
+    </script>
+</body>
+</html>

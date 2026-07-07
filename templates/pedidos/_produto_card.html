@@ -1,0 +1,35 @@
+<a href="{% url 'produto_detalhe_publico' loja.slug produto.id %}" class="product-card {% if highlight %}product-card--highlight{% endif %}">
+    <div class="product-card__media">
+        {% if produto.imagem %}
+        <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}" loading="lazy">
+        {% else %}
+        <div class="product-card__placeholder">
+            <i class="bi bi-cup-hot"></i>
+        </div>
+        {% endif %}
+        <div class="product-card__shade"></div>
+        {% if produto.em_promocao %}
+        <span class="product-card__badge product-card__badge--sale">Promo</span>
+        {% endif %}
+        {% if produto.destaque and not highlight %}
+        <span class="product-card__badge product-card__badge--star"><i class="bi bi-star-fill"></i></span>
+        {% endif %}
+    </div>
+    <div class="product-card__body">
+        <h3 class="product-card__title">{{ produto.nome }}</h3>
+        {% if produto.descricao and not highlight %}
+        <p class="product-card__desc">{{ produto.descricao|truncatechars:70 }}</p>
+        {% endif %}
+        <div class="product-card__foot">
+            <div class="product-card__price">
+                {% if produto.em_promocao %}
+                <span class="price-old">R$ {{ produto.preco|floatformat:2 }}</span>
+                {% endif %}
+                <span class="price-now">R$ {{ produto.preco_final|floatformat:2 }}</span>
+            </div>
+            <span class="product-card__add" aria-label="Adicionar">
+                <i class="bi bi-plus-lg"></i>
+            </span>
+        </div>
+    </div>
+</a>

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pedidos - {{ loja.nome }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-receipt"></i> Pedidos</h1>
+    <p class="text-muted">Atualização em tempo real</p>
+</div>
+
+<div id="notificacao-novo-pedido" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;"></div>
+
+<div class="row g-3" id="pedidos-container">
+    {% for pedido in pedidos %}
+    <div class="col-lg-6 col-xl-4 pedido-card" data-pedido-id="{{ pedido.id }}">
+        <div class="card pedido-item h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>#{{ pedido.numero }}</strong>
+                <span class="badge status-badge status-{{ pedido.status }}" id="status-{{ pedido.id }}">
+                    {{ pedido.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <h6>{{ pedido.nome_cliente }}</h6>
+                <p class="text-muted mb-1"><i class="bi bi-telephone"></i> {{ pedido.telefone_cliente }}</p>
+                <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> {{ pedido.endereco_completo }}</p>
+                <hr>
+                {% for item in pedido.itens.all %}
+                <div class="d-flex justify-content-between small">
+                    <span>{{ item.quantidade }}x {{ item.nome_produto }}</span>
+                    <span>R$ {{ item.subtotal|floatformat:2 }}</span>
+                </div>
+                {% endfor %}
+                <hr>
+                <div class="d-flex justify-content-between fw-bold">
+                    <span>Total</span>
+                    <span class="text-primary">R$ {{ pedido.total|floatformat:2 }}</span>
+                </div>
+                <p class="small text-muted mt-2 mb-0">
+                    <i class="bi bi-credit-card"></i> {{ pedido.get_forma_pagamento_display }}
+                    {% if pedido.troco_para %} | Troco: R$ {{ pedido.troco_para|floatformat:2 }}{% endif %}
+                </p>
+                {% if pedido.observacoes %}
+                <p class="small text-warning mt-1"><i class="bi bi-chat-left-text"></i> {{ pedido.observacoes }}</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <div class="btn-group w-100 flex-wrap" role="group">
+                    {% for value, label in status_choices %}
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary status-btn {% if pedido.status == value %}active{% endif %}"
+                            data-pedido-id="{{ pedido.id }}"
+                            data-status="{{ value }}"
+                            title="{{ label }}">
+                        {{ label|slice:":2" }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5 text-muted" id="empty-state">
+        <i class="bi bi-inbox display-1"></i>
+        <p class="mt-3">Aguardando pedidos...</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<audio id="som-novo-pedido" preload="auto">
+    <source src="{% static 'sounds/novo-pedido.mp3' %}" type="audio/mpeg">
+</audio>
+<script>
+const LOJA_ID = {{ loja.id }};
+const CSRF_TOKEN = '{{ csrf_token }}';
+</script>
+<script src="{% static 'js/pedidos-realtime.js' %}"></script>
+{% endblock %}

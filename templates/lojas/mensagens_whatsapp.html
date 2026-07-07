@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Mensagens WhatsApp{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Mensagens Automáticas WhatsApp</h1>
+</div>
+
+<div class="alert alert-info mb-4">
+    <h6 class="alert-heading"><i class="bi bi-whatsapp"></i> Como funciona?</h6>
+    <p class="mb-2">Quando você <strong>muda o status de um pedido</strong> no painel (ex: "Em preparo", "Saiu para entrega"), o sistema:</p>
+    <ol class="mb-2 ps-3">
+        <li>Busca a mensagem personalizada do status</li>
+        <li>Substitui <code>{nome}</code>, <code>{pedido}</code>, <code>{loja}</code> e <code>{total}</code></li>
+        <li>Abre o WhatsApp com a mensagem <strong>pronta para enviar</strong> ao cliente</li>
+    </ol>
+    <p class="mb-0 small text-muted">
+        <i class="bi bi-lightning"></i> <strong>Envio 100% automático:</strong> configure Evolution API no servidor
+        (<code>WHATSAPP_API_URL</code>, <code>WHATSAPP_API_TOKEN</code>, <code>WHATSAPP_INSTANCE</code> no .env).
+    </p>
+</div>
+
+<form method="post">{% csrf_token %}
+{% for msg in mensagens %}
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>{{ msg.get_status_display }}</strong>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="ativa_{{ msg.status }}" id="ativa_{{ msg.status }}" {% if msg.ativa %}checked{% endif %}>
+            <label class="form-check-label" for="ativa_{{ msg.status }}">Ativa</label>
+        </div>
+    </div>
+    <div class="card-body">
+        <textarea name="mensagem_{{ msg.status }}" class="form-control" rows="2">{{ msg.mensagem }}</textarea>
+    </div>
+</div>
+{% endfor %}
+<button type="submit" class="btn btn-primary">Salvar mensagens</button>
+</form>
+{% endblock %}

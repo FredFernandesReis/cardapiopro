@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}QR Code{% endblock %}
+{% block content %}
+<div class="page-header"><h1>QR Code do Cardápio</h1></div>
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        <div class="card p-4">
+            <div id="qrcode-container" class="mb-3">
+                <img src="data:image/png;base64,{{ qrcode_base64 }}" alt="QR Code" class="img-fluid" style="max-width:300px" id="qrcode-img">
+            </div>
+            <p class="text-muted">{{ url_cardapio }}</p>
+            <div class="d-flex gap-2 justify-content-center flex-wrap">
+                <a href="{% url 'qrcode_download' %}" class="btn btn-primary"><i class="bi bi-download"></i> Baixar PNG</a>
+                <button onclick="window.print()" class="btn btn-outline-primary"><i class="bi bi-printer"></i> Imprimir</button>
+                <a href="{% url 'cardapio_publico' loja.slug %}" target="_blank" class="btn btn-outline-secondary"><i class="bi bi-eye"></i> Ver cardápio</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

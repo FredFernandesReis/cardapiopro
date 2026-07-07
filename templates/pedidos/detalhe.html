@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Pedido #{{ pedido.numero }}{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>Pedido #{{ pedido.numero }}</h1>
+        <span class="badge status-badge status-{{ pedido.status }}">{{ pedido.get_status_display }}</span>
+    </div>
+    <a href="{% url 'pedidos_painel' %}" class="btn btn-outline-secondary">Voltar</a>
+</div>
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card"><div class="card-body">
+            <h6>Cliente</h6>
+            <p class="mb-1"><strong>{{ pedido.nome_cliente }}</strong></p>
+            <p class="mb-1"><i class="bi bi-telephone"></i> {{ pedido.telefone_cliente }}</p>
+            <p class="mb-0"><i class="bi bi-geo-alt"></i> {{ pedido.endereco_completo }}</p>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-body">
+            <h6>Pagamento</h6>
+            <p class="mb-1">{{ pedido.get_forma_pagamento_display }}</p>
+            {% if pedido.troco_para %}<p class="mb-0">Troco: R$ {{ pedido.troco_para|floatformat:2 }}</p>{% endif %}
+            {% if pedido.observacoes %}<p class="mt-2 text-warning"><i class="bi bi-chat-left-text"></i> {{ pedido.observacoes }}</p>{% endif %}
+        </div></div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">Itens</div>
+            <div class="card-body">
+                {% for item in pedido.itens.all %}
+                <div class="d-flex justify-content-between mb-2">
+                    <div>
+                        <strong>{{ item.quantidade }}x {{ item.nome_produto }}</strong>
+                        {% for ad in item.adicionais.all %}
+                        <small class="d-block text-muted">+ {{ ad.nome }}</small>
+                        {% endfor %}
+                        {% if item.observacao %}<small class="d-block text-warning">{{ item.observacao }}</small>{% endif %}
+                    </div>
+                    <span>R$ {{ item.subtotal|floatformat:2 }}</span>
+                </div>
+                {% endfor %}
+                <hr>
+                <div class="d-flex justify-content-between"><span>Subtotal</span><span>R$ {{ pedido.subtotal|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between"><span>Taxa entrega</span><span>R$ {{ pedido.taxa_entrega|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span class="text-primary">R$ {{ pedido.total|floatformat:2 }}</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

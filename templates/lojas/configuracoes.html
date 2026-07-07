@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Configurações{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Configurações da Loja</h1></div>
+<div class="card"><div class="card-body">
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+
+        <h5 class="mb-3"><i class="bi bi-shop"></i> Dados do negócio</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-8">{{ form.nome.label_tag }}{{ form.nome }}</div>
+            <div class="col-md-4">{{ form.tipo_negocio.label_tag }}{{ form.tipo_negocio }}</div>
+            <div class="col-12">{{ form.descricao.label_tag }}{{ form.descricao }}</div>
+            <div class="col-md-6">{{ form.email.label_tag }}{{ form.email }}</div>
+            <div class="col-md-6">{{ form.instagram.label_tag }}{{ form.instagram }}</div>
+        </div>
+
+        <h5 class="mb-3"><i class="bi bi-image"></i> Imagens e cores</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">{{ form.logo.label_tag }}{{ form.logo }}</div>
+            <div class="col-md-6">{{ form.banner.label_tag }}{{ form.banner }}</div>
+            <div class="col-md-6">{{ form.cor_primaria.label_tag }}{{ form.cor_primaria }}</div>
+            <div class="col-md-6">{{ form.cor_secundaria.label_tag }}{{ form.cor_secundaria }}</div>
+        </div>
+
+        <h5 class="mb-3"><i class="bi bi-geo-alt"></i> Endereço</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">{{ form.cep.label_tag }}{{ form.cep }}</div>
+            <div class="col-md-6">{{ form.endereco.label_tag }}{{ form.endereco }}</div>
+            <div class="col-md-3">{{ form.numero_endereco.label_tag }}{{ form.numero_endereco }}</div>
+            <div class="col-md-4">{{ form.complemento_endereco.label_tag }}{{ form.complemento_endereco }}</div>
+            <div class="col-md-4">{{ form.bairro.label_tag }}{{ form.bairro }}</div>
+            <div class="col-md-3">{{ form.cidade.label_tag }}{{ form.cidade }}</div>
+            <div class="col-md-1">{{ form.estado.label_tag }}{{ form.estado }}</div>
+        </div>
+
+        <h5 class="mb-3"><i class="bi bi-telephone"></i> Contato</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">{{ form.telefone.label_tag }}{{ form.telefone }}</div>
+            <div class="col-md-6">{{ form.whatsapp.label_tag }}{{ form.whatsapp }}</div>
+        </div>
+
+        <h5 class="mb-3"><i class="bi bi-truck"></i> Entrega e pedidos</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">{{ form.horario_funcionamento.label_tag }}{{ form.horario_funcionamento }}</div>
+            <div class="col-md-6">{{ form.tempo_entrega_estimado.label_tag }}{{ form.tempo_entrega_estimado }}</div>
+            <div class="col-md-4">{{ form.taxa_entrega.label_tag }}{{ form.taxa_entrega }}</div>
+            <div class="col-md-4">{{ form.pedido_minimo.label_tag }}{{ form.pedido_minimo }}</div>
+            <div class="col-md-4 d-flex align-items-end gap-3 pb-2">
+                <div class="form-check">{{ form.aceita_entrega }} <label class="form-check-label">Entrega</label></div>
+                <div class="form-check">{{ form.aceita_retirada }} <label class="form-check-label">Retirada</label></div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">Salvar configurações</button>
+    </form>
+</div></div>
+{% endblock %}

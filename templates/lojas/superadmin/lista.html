@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Gerenciar Lojas{% endblock %}
+{% block extra_css %}{% load static %}<link href="{% static 'css/planos.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1>Gerenciar Lojas</h1>
+    <a href="{% url 'superadmin_loja_criar' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nova loja</a>
+</div>
+<div class="row g-3">
+    {% for loja in lojas %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5>{{ loja.nome }}</h5>
+                <p class="text-muted">/{{ loja.slug }}/</p>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    <span class="badge {% if loja.ativa %}bg-success{% else %}bg-secondary{% endif %}">
+                        {% if loja.ativa %}Ativa{% else %}Inativa{% endif %}
+                    </span>
+                    <span class="badge {% if loja.status == 'aberto' %}bg-success{% else %}bg-danger{% endif %}">
+                        {{ loja.get_status_display }}
+                    </span>
+                    {% if loja.plano == 'pro' and loja.assinatura_ativa %}
+                    <span class="badge badge-plano-pro">Pro</span>
+                    {% elif loja.plano_expirado %}
+                    <span class="badge badge-plano-expirado">Expirado</span>
+                    {% else %}
+                    <span class="badge badge-plano-gratis">Grátis · {{ loja.dias_restantes_plano }}d</span>
+                    {% endif %}
+                </div>
+                {% if loja.plano_expira_em %}
+                <small class="text-muted d-block">
+                    {% if loja.plano == 'pro' %}Pro até{% else %}Trial até{% endif %}
+                    {{ loja.plano_expira_em|date:"d/m/Y H:i" }}
+                </small>
+                {% endif %}
+            </div>
+            <div class="card-footer d-flex flex-wrap gap-1">
+                <a href="{% url 'superadmin_selecionar_loja' loja.id %}" class="btn btn-sm btn-primary">Gerenciar</a>
+                <a href="{% url 'superadmin_loja_editar' loja.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                {% if loja.plano != 'pro' or loja.plano_expirado %}
+                <form method="post" action="{% url 'superadmin_ativar_pro' loja.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-success" title="Ativar Pro por 30 dias">
+                        <i class="bi bi-star-fill"></i> Ativar Pro
+                    </button>
+                </form>
+                {% endif %}
+                <a href="{% url 'superadmin_criar_usuario' loja.id %}" class="btn btn-sm btn-outline-secondary">+ Usuário</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted py-5">Nenhuma loja cadastrada</div>
+    {% endfor %}
+</div>
+{% endblock %}

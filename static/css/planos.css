@@ -1,0 +1,391 @@
+/* Página de planos - painel e landing */
+
+.plano-page {
+    max-width: 900px;
+}
+
+.plano-status-card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+    border: 1px solid #e9ecef;
+    box-shadow: 0 4px 20px rgba(0,0,0,.06);
+}
+
+.plano-status-card.trial {
+    background: linear-gradient(135deg, #fff8f0 0%, #fff 100%);
+    border-color: #ffd6a5;
+}
+
+.plano-status-card.pro {
+    background: linear-gradient(135deg, #f0f4ff 0%, #fff 100%);
+    border-color: #a5b4fc;
+}
+
+.plano-status-card.expirado {
+    background: linear-gradient(135deg, #fff0f0 0%, #fff 100%);
+    border-color: #fca5a5;
+}
+
+.plano-status-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    flex-shrink: 0;
+}
+
+.plano-status-card.trial .plano-status-icon {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.plano-status-card.pro .plano-status-icon {
+    background: #e8eaf6;
+    color: #3949ab;
+}
+
+.plano-status-card.expirado .plano-status-icon {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.plano-status-label {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #6c757d;
+    font-weight: 600;
+}
+
+.plano-status-info h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: .15rem 0;
+}
+
+.plano-card {
+    position: relative;
+    background: #fff;
+    border: 2px solid #e9ecef;
+    border-radius: 20px;
+    padding: 1.75rem;
+    height: 100%;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.plano-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,.1);
+}
+
+.plano-card.ativo {
+    border-color: #ffc107;
+}
+
+.plano-card.destaque {
+    border-color: #6366f1;
+    background: linear-gradient(180deg, #fafaff 0%, #fff 40%);
+    box-shadow: 0 8px 32px rgba(99,102,241,.15);
+}
+
+.plano-pro-badge {
+    position: absolute;
+    top: -12px;
+    right: 20px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+    padding: .35rem .85rem;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+.plano-card-header h3 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-bottom: .5rem;
+}
+
+.plano-preco .preco-antigo {
+    display: block;
+    font-size: .95rem;
+    color: #adb5bd;
+    text-decoration: line-through;
+}
+
+.plano-preco .valor {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: #1a1a2e;
+    line-height: 1;
+}
+
+.plano-preco .periodo {
+    font-size: .95rem;
+    color: #6c757d;
+}
+
+.plano-economia {
+    display: inline-block;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: .8rem;
+    font-weight: 700;
+    padding: .25rem .65rem;
+    border-radius: 8px;
+    margin-top: .5rem;
+}
+
+.plano-features {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0;
+}
+
+.plano-features li {
+    padding: .4rem 0;
+    font-size: .95rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.plano-features li i {
+    color: #22c55e;
+    flex-shrink: 0;
+}
+
+.plano-features li.muted i {
+    color: #f59e0b;
+}
+
+.plano-badge-atual {
+    display: inline-block;
+    background: #fff3cd;
+    color: #856404;
+    font-size: .8rem;
+    font-weight: 600;
+    padding: .35rem .75rem;
+    border-radius: 8px;
+}
+
+.btn-plano-pro {
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    border-radius: 12px;
+    padding: .85rem 1.5rem;
+    box-shadow: 0 4px 16px rgba(37,211,102,.35);
+}
+
+.btn-plano-pro:hover {
+    background: linear-gradient(135deg, #20bd5a, #0f7a6e);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.plano-cta-hint {
+    font-size: .85rem;
+    color: #6c757d;
+    text-align: center;
+}
+
+.pro-ativo-icon {
+    font-size: 4rem;
+    color: #6366f1;
+}
+
+/* Banner no dashboard */
+.plano-banner {
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.plano-banner.trial {
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    border: 1px solid #fdba74;
+}
+
+.plano-banner.expirado {
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border: 1px solid #fca5a5;
+}
+
+.plano-banner.pro {
+    background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+    border: 1px solid #a5b4fc;
+}
+
+.plano-banner-text {
+    flex: 1;
+    min-width: 200px;
+}
+
+.plano-banner-text strong {
+    display: block;
+    font-size: 1rem;
+}
+
+.plano-banner-text span {
+    font-size: .875rem;
+    color: #4b5563;
+}
+
+/* Página cardápio expirado */
+.plano-expirado-body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.plano-expirado-wrap {
+    width: 100%;
+    max-width: 480px;
+}
+
+.plano-expirado-card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+
+.loja-logo-exp {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #e9ecef;
+}
+
+.expirado-icon {
+    font-size: 3.5rem;
+    color: #f59e0b;
+}
+
+/* Landing - seção planos */
+.secao-planos {
+    padding: 5rem 0;
+    background: #f8f9fa;
+}
+
+.secao-planos h2 {
+    font-weight: 800;
+    margin-bottom: .5rem;
+}
+
+.secao-planos .subtitulo {
+    color: #6c757d;
+    margin-bottom: 3rem;
+}
+
+.planos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.plano-landing-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2rem;
+    border: 2px solid #e9ecef;
+    text-align: center;
+    position: relative;
+}
+
+.plano-landing-card.pro {
+    border-color: #6366f1;
+    transform: scale(1.03);
+    box-shadow: 0 16px 48px rgba(99,102,241,.2);
+}
+
+.plano-landing-card .tag-popular {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: .4rem 1rem;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.plano-landing-card h3 {
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+
+.plano-landing-preco .de {
+    text-decoration: line-through;
+    color: #adb5bd;
+    font-size: 1rem;
+}
+
+.plano-landing-preco .por {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #1a1a2e;
+    display: block;
+}
+
+.plano-landing-features {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+    text-align: left;
+}
+
+.plano-landing-features li {
+    padding: .35rem 0;
+    font-size: .9rem;
+}
+
+.plano-landing-features li i {
+    color: #22c55e;
+    margin-right: .4rem;
+}
+
+/* Super admin badges */
+.badge-plano-pro {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+
+.badge-plano-gratis {
+    background: #f59e0b;
+}
+
+.badge-plano-expirado {
+    background: #ef4444;
+}
+
+@media (max-width: 768px) {
+    .plano-landing-card.pro {
+        transform: none;
+    }
+}

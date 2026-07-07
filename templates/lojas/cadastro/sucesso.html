@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loja criada! - CardápioPro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    {% load static %}
+    <link href="{% static 'css/cadastro.css' %}" rel="stylesheet">
+</head>
+<body class="cadastro-body">
+    <div class="container py-5">
+        <div class="sucesso-card text-center mx-auto">
+            <div class="sucesso-icon">🎉</div>
+            <h1>Parabéns, {{ loja.nome }}!</h1>
+            <p class="lead text-muted">Sua loja foi criada com sucesso. Você tem <strong>{{ trial_dias }} dias grátis</strong> para testar tudo!</p>
+
+            <div class="link-card my-4">
+                <small class="text-muted">Seu cardápio está em:</small>
+                <div class="link-url">
+                    <a href="{% url 'cardapio_publico' loja.slug %}" target="_blank">
+                        /{{ loja.slug }}/
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-2">
+                <div class="col-md-4">
+                    <div class="next-step-card">
+                        <i class="bi bi-box-seam"></i>
+                        <h6>Cadastre produtos</h6>
+                        <p>Adicione itens ao seu cardápio</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="next-step-card">
+                        <i class="bi bi-qr-code"></i>
+                        <h6>QR Code</h6>
+                        <p>Imprima e coloque na loja</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="next-step-card">
+                        <i class="bi bi-share"></i>
+                        <h6>Compartilhe</h6>
+                        <p>Envie o link no WhatsApp</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+                <a href="{% url 'dashboard' %}" class="btn btn-hero btn-lg">
+                    <i class="bi bi-speedometer2"></i> Ir para o painel
+                </a>
+                <a href="{% url 'cardapio_publico' loja.slug %}" target="_blank" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-eye"></i> Ver meu cardápio
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
