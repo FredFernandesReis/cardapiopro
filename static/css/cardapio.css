@@ -553,6 +553,9 @@ body.cardapio-page {
     width: 42px;
     height: 42px;
     border-radius: 12px;
+    border: none;
+    padding: 0;
+    cursor: pointer;
     background: var(--c-primary);
     color: #fff;
     display: flex;
@@ -561,11 +564,20 @@ body.cardapio-page {
     font-size: 1.2rem;
     box-shadow: 0 4px 14px color-mix(in srgb, var(--c-primary) 45%, transparent);
     flex-shrink: 0;
-    transition: transform 0.15s;
+    transition: transform 0.15s, background 0.2s;
 }
 
-.product-card:active .product-card__add {
-    transform: scale(1.1);
+.product-card__add:active {
+    transform: scale(1.12);
+}
+
+.product-card__add.is-done {
+    background: #16a34a;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.4);
+}
+
+.product-card__add.is-loading {
+    opacity: 0.85;
 }
 
 /* ── About ── */

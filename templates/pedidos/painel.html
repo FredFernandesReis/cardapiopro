@@ -70,9 +70,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<audio id="som-novo-pedido" preload="auto">
-    <source src="{% static 'sounds/novo-pedido.mp3' %}" type="audio/mpeg">
-</audio>
 <script>
 const LOJA_ID = {{ loja.id }};
 const CSRF_TOKEN = '{{ csrf_token }}';

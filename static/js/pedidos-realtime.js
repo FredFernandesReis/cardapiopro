@@ -134,20 +134,58 @@
         });
     });
 
-    if (typeof LOJA_ID !== 'undefined') {
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const ws = new WebSocket(`${protocol}//${window.location.host}/ws/pedidos/${LOJA_ID}/`);
-
-        ws.onmessage = (event) => {
-            const data = JSON.parse(event.data);
-            if (data.type === 'novo_pedido') {
-                showNotification(data.pedido);
-                setTimeout(() => location.reload(), 1500);
-            } else if (data.type === 'status_atualizado') {
-                updateStatusBadge(data.pedido.id, data.pedido.status);
+    let pollingAtivo = false;
+    function iniciarPolling() {
+        if (pollingAtivo) return;
+        pollingAtivo = true;
+        // Sem WebSocket disponível: atualiza suavemente sem loop agressivo.
+        setInterval(() => {
+            const modalAberto = document.querySelector('.modal.show');
+            if (document.visibilityState === 'visible' && !modalAberto) {
+                location.reload();
             }
-        };
+        }, 30000);
+    }
 
-        ws.onclose = () => setTimeout(() => location.reload(), 5000);
+    if (typeof LOJA_ID !== 'undefined') {
+        let wsConectado = false;
+
+        function conectarWS() {
+            let ws;
+            try {
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                ws = new WebSocket(`${protocol}//${window.location.host}/ws/pedidos/${LOJA_ID}/`);
+            } catch (e) {
+                iniciarPolling();
+                return;
+            }
+
+            ws.onopen = () => { wsConectado = true; };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === 'novo_pedido') {
+                    showNotification(data.pedido);
+                    setTimeout(() => location.reload(), 1500);
+                } else if (data.type === 'status_atualizado') {
+                    updateStatusBadge(data.pedido.id, data.pedido.status);
+                }
+            };
+
+            ws.onclose = () => {
+                if (wsConectado) {
+                    // Estava conectado e caiu: tenta reconectar.
+                    wsConectado = false;
+                    setTimeout(conectarWS, 3000);
+                } else {
+                    // WebSocket indisponível neste servidor: usa polling.
+                    iniciarPolling();
+                }
+            };
+
+            ws.onerror = () => { try { ws.close(); } catch (e) {} };
+        }
+
+        conectarWS();
     }
 })();

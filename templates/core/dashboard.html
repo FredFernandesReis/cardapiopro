@@ -37,6 +37,18 @@
 </div>
 {% endif %}
 {% endif %}
+
+<!-- Tour guiado -->
+<div class="guia-card-dashboard">
+    <div class="guia-card-text">
+        <strong><i class="bi bi-mortarboard"></i> Novo por aqui?</strong>
+        <span>Tour passo a passo com tudo que o CardápioPro faz — pode sair quando quiser.</span>
+    </div>
+    <button type="button" class="btn btn-guia-tour" data-abrir-guia>
+        <i class="bi bi-play-circle-fill"></i> Como usar o sistema
+    </button>
+</div>
+
 <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
     <div>
         <h1>Dashboard</h1>
@@ -143,4 +155,15 @@
         </table>
     </div>
 </div>
+
+{% endblock %}
+
+{% block guia_config %}
+<script>
+    window.GUIA_CONFIG = {
+        lojaSlug: '{{ loja.slug }}',
+        isSuperAdmin: {% if user.perfil.is_super_admin %}true{% else %}false{% endif %},
+        autoAbrir: true,
+    };
+</script>
 {% endblock %}

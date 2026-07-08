@@ -306,8 +306,6 @@ class ConfiguracoesView(LojaRequiredMixin, UpdateView):
 
 def mensagens_whatsapp_view(request):
     """Editar mensagens automáticas do WhatsApp."""
-    mixin = LojaRequiredMixin()
-    mixin.request = request
     if not request.user.is_authenticated:
         return redirect('login')
 

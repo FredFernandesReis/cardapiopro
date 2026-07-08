@@ -27,9 +27,12 @@
                 {% endif %}
                 <span class="price-now">R$ {{ produto.preco_final|floatformat:2 }}</span>
             </div>
-            <span class="product-card__add" aria-label="Adicionar">
+            <button type="button" class="product-card__add" aria-label="Adicionar"
+                    data-add-produto="{{ produto.id }}"
+                    data-tem-adicionais="{% if produto.adicionais.exists %}1{% else %}0{% endif %}"
+                    data-detalhe-url="{% url 'produto_detalhe_publico' loja.slug produto.id %}">
                 <i class="bi bi-plus-lg"></i>
-            </span>
+            </button>
         </div>
     </div>
 </a>

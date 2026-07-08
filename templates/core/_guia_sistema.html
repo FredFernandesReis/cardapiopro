@@ -1,0 +1,31 @@
+{% load static %}
+<!-- Tour guiado do sistema -->
+<div class="guia-overlay" id="guia-overlay" hidden>
+    <div class="guia-modal" role="dialog" aria-modal="true" aria-labelledby="guia-titulo">
+        <button type="button" class="guia-close" id="guia-btn-sair" aria-label="Sair do tour">
+            <i class="bi bi-x-lg"></i> Sair
+        </button>
+
+        <div class="guia-progress-wrap">
+            <div class="guia-progress-bar">
+                <div class="guia-progress-fill" id="guia-progress-fill"></div>
+            </div>
+            <span class="guia-progress-text" id="guia-progress-text">1 / 12</span>
+        </div>
+
+        <div class="guia-body" id="guia-body">
+            <!-- Conteúdo injetado pelo JS -->
+        </div>
+
+        <div class="guia-dots" id="guia-dots"></div>
+
+        <div class="guia-footer">
+            <button type="button" class="btn btn-outline-secondary" id="guia-btn-anterior" disabled>
+                <i class="bi bi-arrow-left"></i> Anterior
+            </button>
+            <button type="button" class="btn btn-primary" id="guia-btn-proximo">
+                Próximo <i class="bi bi-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
