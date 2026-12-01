@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from notificacoes.views import service_worker
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -11,6 +12,8 @@ urlpatterns = [
     path('painel/', include('pedidos.urls_painel')),
     path('painel/', include('clientes.urls')),
     path('', include('pedidos.urls_publico')),
+    path('painel/notificacoes/', include('notificacoes.urls')),
+    path('service-worker.js', service_worker, name='service_worker'),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+.vapid_private.pem
+__pycache__/
+*.py[cod]
+*.sqlite3
+backup_notificacoes_*/
+media/
+staticfiles/
+.venv/
+venv/

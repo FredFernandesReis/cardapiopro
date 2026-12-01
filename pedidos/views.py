@@ -1,3 +1,4 @@
+
 from decimal import Decimal
 
 from asgiref.sync import async_to_sync
@@ -16,6 +17,7 @@ from core.whatsapp import notificar_status_pedido
 from lojas.models import Loja
 from lojas.planos import mensagem_upgrade_pro, whatsapp_suporte_url
 from pedidos.models import Pedido, ItemPedido, ItemPedidoAdicional
+from notificacoes.services import enviar_push_novo_pedido
 
 
 def _serializar_pedido(pedido):
@@ -60,11 +62,15 @@ def _get_loja(request):
 def pedidos_painel(request):
     if not request.user.is_authenticated:
         return redirect('login')
+
     loja = _get_loja(request)
     if not loja:
         return redirect('superadmin_lojas')
 
-    pedidos = Pedido.objects.filter(loja=loja).prefetch_related('itens__adicionais')
+    pedidos = Pedido.objects.filter(
+        loja=loja
+    ).prefetch_related('itens__adicionais')
+
     return render(request, 'pedidos/painel.html', {
         'loja': loja,
         'pedidos': pedidos,
@@ -92,6 +98,7 @@ def pedido_atualizar_status(request, pk):
             'success': True,
             'pedido': _serializar_pedido(pedido),
         }
+
         if whatsapp_result:
             response_data['whatsapp'] = whatsapp_result
             response_data['whatsapp_url'] = whatsapp_result['url']
@@ -104,9 +111,14 @@ def pedido_atualizar_status(request, pk):
 def pedido_detalhe(request, pk):
     if not request.user.is_authenticated:
         return redirect('login')
+
     loja = _get_loja(request)
     pedido = get_object_or_404(Pedido, pk=pk, loja=loja)
-    return render(request, 'pedidos/detalhe.html', {'pedido': pedido, 'loja': loja})
+
+    return render(request, 'pedidos/detalhe.html', {
+        'pedido': pedido,
+        'loja': loja,
+    })
 
 
 # --- Cardápio Público ---
@@ -117,26 +129,37 @@ def _get_loja_publica(slug):
 
 def _render_plano_expirado(request, loja):
     from lojas.planos import WHATSAPP_SUPORTE_FORMATADO
+
     return render(request, 'pedidos/plano_expirado.html', {
         'loja': loja,
         'whatsapp_suporte': WHATSAPP_SUPORTE_FORMATADO,
-        'whatsapp_upgrade_url': whatsapp_suporte_url(mensagem_upgrade_pro(loja.nome)),
+        'whatsapp_upgrade_url': whatsapp_suporte_url(
+            mensagem_upgrade_pro(loja.nome)
+        ),
     })
 
 
 def cardapio_publico(request, slug):
     loja = _get_loja_publica(slug)
+
     if loja.plano_expirado:
         return _render_plano_expirado(request, loja)
-    categorias = loja.categorias.filter(ativa=True).prefetch_related(
-        'produtos__adicionais'
+
+    categorias = loja.categorias.filter(
+        ativa=True
+    ).prefetch_related('produtos__adicionais')
+
+    produtos_destaque = loja.produtos.filter(
+        destaque=True,
+        disponivel=True,
     )
-    produtos_destaque = loja.produtos.filter(destaque=True, disponivel=True)
+
     busca = request.GET.get('q', '').strip()
 
     if busca:
         produtos_busca = loja.produtos.filter(
-            disponivel=True, nome__icontains=busca
+            disponivel=True,
+            nome__icontains=busca,
         )
     else:
         produtos_busca = None
@@ -156,10 +179,19 @@ def cardapio_publico(request, slug):
 
 def produto_detalhe_publico(request, slug, produto_id):
     loja = _get_loja_publica(slug)
+
     if loja.plano_expirado:
         return _render_plano_expirado(request, loja)
-    produto = get_object_or_404(Produto, pk=produto_id, loja=loja, disponivel=True)
+
+    produto = get_object_or_404(
+        Produto,
+        pk=produto_id,
+        loja=loja,
+        disponivel=True,
+    )
+
     adicionais = produto.adicionais.filter(ativo=True)
+
     return render(request, 'pedidos/produto_detalhe.html', {
         'loja': loja,
         'produto': produto,
@@ -172,22 +204,47 @@ def produto_detalhe_publico(request, slug, produto_id):
 @require_POST
 def carrinho_adicionar(request, slug):
     loja = _get_loja_publica(slug)
+
     if loja.plano_expirado:
-        return JsonResponse({'error': 'Cardápio indisponível no momento.'}, status=403)
-    produto = get_object_or_404(Produto, pk=request.POST.get('produto_id'), loja=loja)
+        return JsonResponse({
+            'error': 'Cardápio indisponível no momento.'
+        }, status=403)
+
+    produto = get_object_or_404(
+        Produto,
+        pk=request.POST.get('produto_id'),
+        loja=loja,
+    )
+
     quantidade = int(request.POST.get('quantidade', 1))
     observacao = request.POST.get('observacao', '')
 
     adicionais_ids = request.POST.getlist('adicionais')
-    adicionais = list(Adicional.objects.filter(pk__in=adicionais_ids, produto=produto))
+    adicionais = list(
+        Adicional.objects.filter(
+            pk__in=adicionais_ids,
+            produto=produto,
+        )
+    )
 
-    obrigatorios = produto.adicionais.filter(obrigatorio=True, ativo=True)
+    obrigatorios = produto.adicionais.filter(
+        obrigatorio=True,
+        ativo=True,
+    )
+
     for ob in obrigatorios:
         if ob.id not in [a.id for a in adicionais]:
-            return JsonResponse({'error': f'Selecione: {ob.nome}'}, status=400)
+            return JsonResponse({
+                'error': f'Selecione: {ob.nome}'
+            }, status=400)
 
     carrinho = CarrinhoService(request, slug)
-    carrinho.adicionar(produto, quantidade, adicionais, observacao)
+    carrinho.adicionar(
+        produto,
+        quantidade,
+        adicionais,
+        observacao,
+    )
 
     return JsonResponse({
         'success': True,
@@ -199,11 +256,16 @@ def carrinho_adicionar(request, slug):
 @require_POST
 def carrinho_atualizar(request, slug):
     loja = _get_loja_publica(slug)
+
     if loja.plano_expirado:
-        return JsonResponse({'error': 'Cardápio indisponível no momento.'}, status=403)
+        return JsonResponse({
+            'error': 'Cardápio indisponível no momento.'
+        }, status=403)
+
     carrinho = CarrinhoService(request, slug)
     index = int(request.POST.get('index', 0))
     quantidade = int(request.POST.get('quantidade', 1))
+
     carrinho.atualizar_quantidade(index, quantidade)
 
     return JsonResponse({
@@ -218,10 +280,15 @@ def carrinho_atualizar(request, slug):
 @require_POST
 def carrinho_remover(request, slug):
     loja = _get_loja_publica(slug)
+
     if loja.plano_expirado:
-        return JsonResponse({'error': 'Cardápio indisponível no momento.'}, status=403)
+        return JsonResponse({
+            'error': 'Cardápio indisponível no momento.'
+        }, status=403)
+
     carrinho = CarrinhoService(request, slug)
     index = int(request.POST.get('index', 0))
+
     carrinho.remover(index)
 
     return JsonResponse({
@@ -234,9 +301,12 @@ def carrinho_remover(request, slug):
 
 def carrinho_ver(request, slug):
     loja = _get_loja_publica(slug)
+
     if loja.plano_expirado:
         return _render_plano_expirado(request, loja)
+
     carrinho = CarrinhoService(request, slug)
+
     return render(request, 'pedidos/carrinho.html', {
         'loja': loja,
         'itens': carrinho.get_itens(),
@@ -249,8 +319,10 @@ def carrinho_ver(request, slug):
 
 def checkout_view(request, slug):
     loja = _get_loja_publica(slug)
+
     if loja.plano_expirado:
         return _render_plano_expirado(request, loja)
+
     carrinho = CarrinhoService(request, slug)
     itens = carrinho.get_itens()
 
@@ -266,7 +338,10 @@ def checkout_view(request, slug):
         return redirect('cardapio_publico', slug=slug)
 
     if subtotal < loja.pedido_minimo:
-        messages.error(request, f'Pedido mínimo: R$ {loja.pedido_minimo:.2f}')
+        messages.error(
+            request,
+            f'Pedido mínimo: R$ {loja.pedido_minimo:.2f}',
+        )
         return redirect('carrinho_ver', slug=slug)
 
     if request.method == 'POST':
@@ -295,12 +370,14 @@ def checkout_view(request, slug):
                     quantidade=item_data['quantidade'],
                     observacao=item_data.get('observacao', ''),
                 )
+
                 for ad in item_data['adicionais']:
                     ItemPedidoAdicional.objects.create(
                         item=item,
                         nome=ad['nome'],
                         valor=Decimal(ad['valor']),
                     )
+
                 item.calcular_subtotal()
                 item.save()
 
@@ -314,6 +391,7 @@ def checkout_view(request, slug):
                     'complemento': request.POST.get('complemento', ''),
                 },
             )
+
             if not created:
                 cliente.nome = request.POST.get('nome')
                 cliente.endereco = request.POST.get('endereco')
@@ -331,7 +409,18 @@ def checkout_view(request, slug):
             carrinho.limpar()
 
             whatsapp = notificar_status_pedido(pedido)
-            _notificar_websocket(loja.id, 'novo_pedido', pedido)
+
+            _notificar_websocket(
+                loja.id,
+                'novo_pedido',
+                pedido,
+            )
+
+            transaction.on_commit(
+                lambda pedido_id=pedido.id: enviar_push_novo_pedido(
+                    pedido_id
+                )
+            )
 
             return render(request, 'pedidos/pedido_confirmado.html', {
                 'loja': loja,

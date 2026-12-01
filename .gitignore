@@ -8,9 +8,11 @@ env/
 
 # Django
 db.sqlite3
+*_backup*.sqlite3
 media/
 staticfiles/
 *.log
+backup_notificacoes_*/
 
 # IDE
 .idea/
@@ -20,6 +22,7 @@ staticfiles/
 # Environment
 .env
 .env.local
+.vapid_private.pem
 
 # OS
 .DS_Store
