@@ -13,7 +13,7 @@ from django.views.decorators.http import require_POST
 from cardapio.models import Produto, Adicional
 from clientes.models import Cliente
 from core.carrinho import CarrinhoService
-from core.whatsapp import notificar_status_pedido
+from core.whatsapp import gerar_whatsapp_pedido, notificar_status_pedido
 from lojas.models import Loja
 from lojas.planos import mensagem_upgrade_pro, whatsapp_suporte_url
 from pedidos.models import Pedido, ItemPedido, ItemPedidoAdicional
@@ -408,7 +408,7 @@ def checkout_view(request, slug):
 
             carrinho.limpar()
 
-            whatsapp = notificar_status_pedido(pedido)
+            whatsapp_pedido = gerar_whatsapp_pedido(pedido)
 
             _notificar_websocket(
                 loja.id,
@@ -425,7 +425,7 @@ def checkout_view(request, slug):
             return render(request, 'pedidos/pedido_confirmado.html', {
                 'loja': loja,
                 'pedido': pedido,
-                'whatsapp': whatsapp,
+                'whatsapp_pedido': whatsapp_pedido,
             })
 
     return render(request, 'pedidos/checkout.html', {

@@ -30,6 +30,59 @@ def gerar_url_whatsapp(telefone, mensagem):
     return f'https://wa.me/{telefone_limpo}?text={quote(mensagem)}'
 
 
+def gerar_whatsapp_pedido(pedido):
+    """Cria um link para o cliente encaminhar o pedido ao WhatsApp da loja."""
+    telefone = pedido.loja.whatsapp
+    if not ''.join(filter(str.isdigit, telefone or '')):
+        return None
+
+    def formatar_valor(valor):
+        return f'R$ {valor:.2f}'.replace('.', ',')
+
+    linhas = [
+        f'🍔 *NOVO PEDIDO #{pedido.numero}*',
+        f'🏪 *Loja:* {pedido.loja.nome}',
+        '',
+        f'👤 *Cliente:* {pedido.nome_cliente}',
+        f'📞 *Telefone:* {pedido.telefone_cliente}',
+        f'📍 *Endereço:* {pedido.endereco_completo}',
+        '',
+        '🛒 *Itens do pedido:*',
+    ]
+
+    for item in pedido.itens.all():
+        linhas.append(
+            f'• {item.quantidade}x {item.nome_produto} — '
+            f'{formatar_valor(item.subtotal)}'
+        )
+        for adicional in item.adicionais.all():
+            linhas.append(f'  + {adicional.nome} ({formatar_valor(adicional.valor)})')
+        if item.observacao:
+            linhas.append(f'  _Observação: {item.observacao}_')
+
+    linhas.extend([
+        '',
+        f'🧾 *Subtotal:* {formatar_valor(pedido.subtotal)}',
+        f'🛵 *Taxa de entrega:* {formatar_valor(pedido.taxa_entrega)}',
+        f'💰 *Total:* {formatar_valor(pedido.total)}',
+        f'💳 *Pagamento:* {pedido.get_forma_pagamento_display()}',
+    ])
+
+    if pedido.troco_para:
+        linhas.append(f'💵 *Troco para:* {formatar_valor(pedido.troco_para)}')
+    if pedido.observacoes:
+        linhas.extend(['', f'📝 *Observações do pedido:* {pedido.observacoes}'])
+
+    linhas.extend(['', 'Fiz este pedido pelo cardápio online. Aguardo a confirmação da loja.'])
+    mensagem = '\n'.join(linhas)
+
+    return {
+        'url': gerar_url_whatsapp(telefone, mensagem),
+        'mensagem': mensagem,
+        'telefone': telefone,
+    }
+
+
 def enviar_via_api(telefone, mensagem):
     """
     Envio automático via Evolution API (opcional).

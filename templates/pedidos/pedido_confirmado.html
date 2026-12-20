@@ -15,7 +15,7 @@
     <div class="container py-5 text-center" style="max-width:480px">
         <div style="font-size:4rem;margin-bottom:1rem">🎉</div>
         <h1 style="font-weight:800;font-size:1.75rem">Pedido #{{ pedido.numero }} confirmado!</h1>
-        <p class="text-muted">Obrigado, <strong>{{ pedido.nome_cliente }}</strong>! Já avisamos a loja.</p>
+        <p class="text-muted">Obrigado, <strong>{{ pedido.nome_cliente }}</strong>! Seu pedido foi registrado.</p>
 
         <div class="carrinho-resumo mt-4 text-start">
             <div class="d-flex justify-content-between mb-2"><span>Total</span><strong class="text-primary">R$ {{ pedido.total|floatformat:2 }}</strong></div>
@@ -23,14 +23,18 @@
             <div class="d-flex justify-content-between"><span>Entrega</span><span>{{ pedido.endereco_completo }}</span></div>
         </div>
 
-        {% if whatsapp %}
-        <div class="carrinho-resumo mt-3 text-start">
-            <p class="small text-muted mb-2"><i class="bi bi-whatsapp text-success"></i> Mensagem de confirmação:</p>
-            <p class="mb-0" style="font-size:0.9rem">{{ whatsapp.mensagem }}</p>
+        {% if whatsapp_pedido %}
+        <div class="alert alert-warning text-start mt-3 mb-2" role="alert">
+            <strong><i class="bi bi-exclamation-circle"></i> Falta só encaminhar!</strong>
+            <div class="small mt-1">Toque no botão abaixo e, quando o WhatsApp abrir com o pedido pronto, aperte <strong>Enviar</strong> para a loja receber. A mensagem não é enviada automaticamente.</div>
         </div>
-        <a href="{{ whatsapp.url }}" target="_blank" class="btn btn-success btn-lg w-100 mt-3" style="border-radius:14px;font-weight:700">
-            <i class="bi bi-whatsapp"></i> Receber atualizações no WhatsApp
+        <a href="{{ whatsapp_pedido.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg w-100 mt-2" style="border-radius:14px;font-weight:700">
+            <i class="bi bi-whatsapp"></i> Enviar pedido para a loja
         </a>
+        {% else %}
+        <div class="alert alert-info text-start mt-3 mb-2" role="alert">
+            O WhatsApp da loja ainda não está cadastrado. Entre em contato com a loja para confirmar seu pedido.
+        </div>
         {% endif %}
 
         <a href="{% url 'cardapio_publico' loja.slug %}" class="btn btn-outline-secondary w-100 mt-2" style="border-radius:14px">Voltar ao cardápio</a>
