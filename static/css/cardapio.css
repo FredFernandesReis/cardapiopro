@@ -250,7 +250,7 @@ body.cardapio-page {
     align-items: center;
 }
 
-.search-field i {
+.search-field > i {
     position: absolute;
     left: 1rem;
     color: var(--c-muted);
