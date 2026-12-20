@@ -15,10 +15,15 @@ class Command(BaseCommand):
                 email='admin@cardapiopro.com',
                 password='admin123',
             )
-            PerfilUsuario.objects.create(user=user, is_super_admin=True)
             self.stdout.write(self.style.SUCCESS('Super admin criado: admin / admin123'))
         else:
+            user = User.objects.get(username='admin')
             self.stdout.write('Super admin já existe.')
+
+        perfil, _ = PerfilUsuario.objects.get_or_create(user=user)
+        if not perfil.is_super_admin:
+            perfil.is_super_admin = True
+            perfil.save(update_fields=['is_super_admin'])
 
         loja, created = Loja.objects.get_or_create(
             slug='demo',
@@ -35,6 +40,8 @@ class Command(BaseCommand):
                 'cor_secundaria': '#1A1A2E',
             },
         )
+        if loja.plano_expira_em is None:
+            loja.iniciar_trial_gratis()
 
         if created:
             MensagemWhatsApp.criar_padrao_para_loja(loja)
@@ -46,7 +53,9 @@ class Command(BaseCommand):
                     password='demo123',
                     first_name='Gerente Demo',
                 )
-                PerfilUsuario.objects.create(user=demo_user, loja=loja)
+                perfil, _ = PerfilUsuario.objects.get_or_create(user=demo_user)
+                perfil.loja = loja
+                perfil.save(update_fields=['loja'])
                 self.stdout.write(self.style.SUCCESS('Usuário demo criado: demo / demo123'))
 
             categorias_data = [
